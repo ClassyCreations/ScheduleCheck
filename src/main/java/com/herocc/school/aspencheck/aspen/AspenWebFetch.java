@@ -45,7 +45,7 @@ public class AspenWebFetch extends GenericWebFetch {
     try {
       return getPage(getAspenBaseUrl() + "/home.do").statusCode() == 200;
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure("verifying the Aspen session", e);
     }
     return false;
   }
@@ -56,7 +56,7 @@ public class AspenWebFetch extends GenericWebFetch {
       studentInfoPage = getPage(getAspenBaseUrl() + "/portalStudentDetail.do?navkey=myInfo.details.detail&maximized=true");
       return studentInfoPage;
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure("fetching the Aspen student information page", e);
     }
     return null;
   }
@@ -67,7 +67,7 @@ public class AspenWebFetch extends GenericWebFetch {
       courseListPage = getPage(getAspenBaseUrl() + "/portalClassList.do?navkey=academics.classes.list&maximized=true");
       return courseListPage;
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure("fetching the Aspen course list", e);
     }
     return null;
   }
@@ -78,7 +78,7 @@ public class AspenWebFetch extends GenericWebFetch {
     try {
       return getPage(getAspenBaseUrl() + "/portalClassDetail.do?navkey=academics.classes.list.detail&maximized=true", map);
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure("fetching the Aspen course details", e);
     }
     return null;
   }
@@ -89,7 +89,7 @@ public class AspenWebFetch extends GenericWebFetch {
     try {
       return getPage(getAspenBaseUrl() + "/portalAssignmentList.do?navkey=academics.classes.list.gcd&maximized=true", map);
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure("fetching the Aspen assignment list", e);
     }
     return null;
   }
@@ -99,20 +99,14 @@ public class AspenWebFetch extends GenericWebFetch {
     try {
       schedulePage = getPage(getAspenBaseUrl() + "/studentScheduleContextList.do?navkey=myInfo.sch.list");
       return schedulePage;
-    } catch (HttpStatusException e) {
-      if (e.getStatusCode() == 404 || e.getStatusCode() == 500) {
-        AspenCheck.log.warning(String.format("The login for district %s doesn't have a schedule page!", this.districtName));
-      } else {
-        AspenCheck.log.warning("Login details incorrect, or Aspen is having issues, please try again later!");
-      }
-      e.printStackTrace();
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure("fetching the Aspen schedule page", e);
     }
     return null;
   }
   
   public Connection.Response login(String username, String password) {
+    String operation = "loading the Aspen login page";
     try {
       String loginUrl = getAspenDomain() + "/aspen-login";
       Connection.Response loginPageResponse = Jsoup.connect(loginUrl)
@@ -120,11 +114,6 @@ public class AspenWebFetch extends GenericWebFetch {
                       .timeout(10 * 1000)
                       .followRedirects(true)
                       .execute();
-      
-      if (loginPageResponse.statusCode() == 404) {
-        AspenCheck.log.warning("No login page found at " + loginUrl);
-        return null;
-      }
       
       Map<String, String> mapLoginPageCookies = loginPageResponse.cookies();
       Map<String, String> mapParams = new HashMap<>();
@@ -135,14 +124,16 @@ public class AspenWebFetch extends GenericWebFetch {
       mapParams.put("mobile", "false");
       
       if (username == null || password == null) {
-        AspenCheck.log.warning("Invalid Username or Password!");
+        AspenCheck.log.warning("Aspen login skipped because credentials are missing");
         return null;
       }
       
+      operation = "submitting the Aspen login form";
       Connection.Response responsePostLogin = Jsoup.connect(loginUrl)
               .referrer(loginUrl)
               .userAgent(AspenCheck.config.webUserAgent)
               .timeout(10 * 1000)
+              .method(Connection.Method.POST)
               .data(mapParams)
               .cookies(mapLoginPageCookies)
               .followRedirects(true)
@@ -152,12 +143,19 @@ public class AspenWebFetch extends GenericWebFetch {
       demCookies.putAll(mapLoggedInCookies);
       demCookies.putAll(mapLoginPageCookies);
   
-      if (responsePostLogin.statusCode() == 500) AspenCheck.log.warning("Username or Pass incorrect");
-      
       return responsePostLogin;
     } catch (IOException e) {
-      e.printStackTrace();
+      logRequestFailure(operation, e);
       return null;
     }
+  }
+
+  private static void logRequestFailure(String operation, IOException failure) {
+    // Exception messages can include URLs supplied by the upstream server.
+    String details = failure.getClass().getSimpleName();
+    if (failure instanceof HttpStatusException httpError) {
+      details += ", HTTP " + httpError.getStatusCode();
+    }
+    AspenCheck.log.warning("Error while " + operation + " (" + details + ")");
   }
 }
