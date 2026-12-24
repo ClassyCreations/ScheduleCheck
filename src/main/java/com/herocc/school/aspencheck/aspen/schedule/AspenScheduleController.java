@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
+import java.util.logging.Level;
 
 @CrossOrigin
 @RestController
@@ -53,8 +54,7 @@ public class AspenScheduleController {
       try {
         return new ScheduleDocumentParser(schedulePage.parse(), d).buildSchedule();
       } catch (IOException e) {
-        e.printStackTrace();
-        AspenCheck.rollbar.error(e, "Error while parsing SchedulePage of " + d.districtName);
+        AspenCheck.log.log(Level.WARNING, "Error while parsing SchedulePage of " + d.districtName, e);
       }
     }
     return null;
@@ -67,8 +67,7 @@ public class AspenScheduleController {
       try {
         return new ScheduleDocumentParser(schedulePage.parse()).buildSchedule();
       } catch (IOException e) {
-        e.printStackTrace();
-        AspenCheck.rollbar.error(e, "Error while parsing SchedulePage of " + districtName);
+        AspenCheck.log.log(Level.WARNING, "Error while parsing SchedulePage of " + districtName, e);
       }
     }
     return null;

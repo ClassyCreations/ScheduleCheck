@@ -34,7 +34,6 @@ public class District extends TimestampedObject {
         Thread.sleep(3000);
         if (!checkCredsValid()) {
           AspenCheck.log.warning(districtName + " doesn't have a valid aspen login!");
-          AspenCheck.rollbar.warning(districtName + " doesn't have a valid aspen login!");
         } else {
           // Only auto-refresh district if there is a configured login
           autoRefresh.scheduleAtFixedRate(new TimerTask() {

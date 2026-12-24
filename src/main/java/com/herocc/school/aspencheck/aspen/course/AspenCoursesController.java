@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
 
 @CrossOrigin
 @RestController
@@ -69,8 +70,7 @@ public class AspenCoursesController {
           courses.add(c);
         }
       } catch (IOException e) {
-        e.printStackTrace();
-        AspenCheck.rollbar.error(e, "Error while parsing CourseList of user from " + a.districtName);
+        AspenCheck.log.log(Level.WARNING, "Error while parsing CourseList of user from " + a.districtName, e);
       }
     }
     return courses;

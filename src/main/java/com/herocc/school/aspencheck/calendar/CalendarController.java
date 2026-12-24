@@ -69,12 +69,10 @@ public class CalendarController {
       } catch (ParserException e) {
         AspenCheck.log.warning("Unable to parse iCal from " + url);
         e.printStackTrace();
-        AspenCheck.rollbar.error(e, "Error parsing iCal from " + url);
       }
     } catch (IOException e) {
       AspenCheck.log.warning("Unable to fetch iCal from " + url);
       e.printStackTrace();
-      //AspenCheck.rollbar.error(e, "Unable to fetch iCal from " + url);
     }
     return null;
   }

@@ -1,7 +1,5 @@
 package com.herocc.school.aspencheck;
 
-import com.rollbar.notifier.Rollbar;
-import com.rollbar.notifier.config.Config;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import tools.jackson.core.json.JsonReadFeature;
@@ -14,18 +12,14 @@ import java.util.TimeZone;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
-import static com.rollbar.notifier.config.ConfigBuilder.withAccessToken;
-
 @SpringBootApplication
 public class AspenCheck {
 	public static final Logger log = Logger.getLogger(AspenCheck.class.getName());
 	public static final TimeZone timezone = TimeZone.getTimeZone("America/New_York");
   
-  public static Rollbar rollbar;
   public static Configs config;
 	
 	public static void main(String[] args) throws IOException {
-    initRollbar();
     TimeZone.setDefault(timezone);
     handleConfigFile();
     SpringApplication.run(AspenCheck.class, args);
@@ -43,17 +37,6 @@ public class AspenCheck {
       .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
       .build();
     config = mapper.readValue(result, Configs.class);
-  }
-  
-  private static void initRollbar() {
-    String env = System.getenv("devEnvironment");
-    if (env == null || env.trim().equals("")) env = "development";
-    
-    Config rollbarConfig = withAccessToken("53677a64a458455dbb31d2096a4b38ad")
-      .codeVersion(Constants.VERSION)
-      .environment(env)
-      .build();
-    rollbar = Rollbar.init(rollbarConfig);
   }
   
   public static long getUnixTime() {
