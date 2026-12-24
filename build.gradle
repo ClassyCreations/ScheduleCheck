@@ -24,7 +24,7 @@ repositories {
 
 dependencies {
   // Not sure best practice for these three are `implementation` or `api`
-  implementation 'org.jsoup:jsoup:1.15.3' // Web Parser
+  implementation 'org.jsoup:jsoup:1.23.2' // Web Parser
   implementation 'org.mnode.ical4j:ical4j:3.2.13' // iCal parser
   implementation 'org.apache.commons:commons-csv:1.4' // Parsing CSV Files
 
