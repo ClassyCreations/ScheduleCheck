@@ -1,12 +1,11 @@
 package com.herocc.school.aspencheck;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rollbar.notifier.Rollbar;
 import com.rollbar.notifier.config.Config;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.annotation.EnableCaching;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -17,7 +16,6 @@ import java.util.stream.Collectors;
 
 import static com.rollbar.notifier.config.ConfigBuilder.withAccessToken;
 
-@EnableCaching
 @SpringBootApplication
 public class AspenCheck {
 	public static final Logger log = Logger.getLogger(AspenCheck.class.getName());
@@ -41,8 +39,9 @@ public class AspenCheck {
     String result = new BufferedReader(new InputStreamReader(AspenCheck.class.getResourceAsStream("/config.json")))
       .lines().collect(Collectors.joining("\n"));
 	  
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.enable(JsonParser.Feature.ALLOW_COMMENTS);
+    JsonMapper mapper = JsonMapper.builder()
+      .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
+      .build();
     config = mapper.readValue(result, Configs.class);
   }
   

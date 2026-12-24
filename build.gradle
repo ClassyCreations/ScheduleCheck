@@ -1,17 +1,22 @@
 plugins {
   id 'java'
   id 'application'
-  id 'org.springframework.boot' version '2.5.5'
-  id 'io.spring.dependency-management' version '1.0.11.RELEASE'
-  id 'net.kyori.blossom' version '1.2.0'
+  id 'org.springframework.boot' version '4.2.1'
+  id 'io.spring.dependency-management' version '1.1.7'
+  id 'net.kyori.blossom' version '2.2.0'
 }
 
 group = 'com.herocc.school.aspencheck'
 version = '3.3-SNAPSHOT'
 
-java.sourceCompatibility = JavaVersion.VERSION_11
-java.targetCompatibility = JavaVersion.VERSION_11
-mainClassName = group + ".AspenCheck"
+java.sourceCompatibility = JavaVersion.VERSION_17
+java.targetCompatibility = JavaVersion.VERSION_17
+
+def applicationMainClass = group + ".AspenCheck"
+
+application {
+  mainClass = applicationMainClass
+}
 
 repositories {
   mavenCentral()
@@ -26,13 +31,12 @@ dependencies {
   implementation 'org.springframework.boot:spring-boot-starter-web'
   implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
-  implementation 'org.springdoc:springdoc-openapi-ui:1.7.0'
-  implementation 'org.springdoc:springdoc-openapi-javadoc:1.7.0'
+  implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
 
   implementation 'com.rollbar:rollbar-java:1.7.8'
 
-  compileOnly 'org.projectlombok:lombok:1.18.30' // Lombok Library
-  annotationProcessor 'org.projectlombok:lombok:1.18.30'
+  compileOnly 'org.projectlombok:lombok:1.18.48' // Lombok Library
+  annotationProcessor 'org.projectlombok:lombok:1.18.48'
 
   testImplementation('org.springframework.boot:spring-boot-starter-test') {
     exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
@@ -45,7 +49,7 @@ jar {
   manifest {
     attributes(
       'Class-Path': configurations.runtimeClasspath.collect { it.getName() }.join(' '),
-      'Main-Class': mainClassName,
+      'Main-Class': applicationMainClass,
       'Version': archiveVersion
     )
   }
@@ -55,8 +59,14 @@ test {
   useJUnitPlatform()
 }
 
-blossom {
-  replaceToken '@@VERSION@@', version
+sourceSets {
+  main {
+    blossom {
+      javaSources {
+        property 'version', version.toString()
+      }
+    }
+  }
 }
 
 task stage(type: Copy, dependsOn: [clean, build]) {
@@ -74,5 +84,5 @@ clean.doLast {
 
 wrapper {
   distributionType = Wrapper.DistributionType.BIN
-  gradleVersion = '8.2'
+  gradleVersion = '9.9.4'
 }
