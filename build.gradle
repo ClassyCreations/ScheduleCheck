@@ -30,6 +30,9 @@ dependencies {
 
   implementation 'org.springframework.boot:spring-boot-starter-web'
   implementation 'org.springframework.boot:spring-boot-starter-actuator'
+  implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
+  implementation 'io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0:2.34.0-alpha'
+  runtimeOnly 'io.micrometer:micrometer-registry-otlp'
 
   implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
 
