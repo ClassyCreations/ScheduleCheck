@@ -13,6 +13,12 @@ We publish OpenAPI / Swagger data. To see our endpoints, visit the [swagger docs
 
 ## Telemetry
 
-OpenTelemetry export is off by default. Set `OTEL_EXPORT_ENABLED=true` to send traces to `/v1/traces`, logs to `/v1/logs`, and metrics to `/v1/metrics` over OTLP/HTTP. All use `http://localhost:4318` by default. Set `OTEL_COLLECTOR_URL` to the base URL of your APM collector when deploying elsewhere.
+OpenTelemetry export is off by default. Start the local collector with `docker compose up -d otel-collector`, then set the exporters you want before starting the app.
 
-Start a local OpenTelemetry Collector with `docker compose up -d otel-collector`.
+```sh
+export OTEL_TRACES_EXPORTER=otlp
+export OTEL_LOGS_EXPORTER=otlp
+export OTEL_METRICS_EXPORTER=otlp
+```
+
+The OTLP/HTTP base URL defaults to `http://localhost:4318`. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to use another collector. Spring Boot appends `/v1/traces`, `/v1/logs`, and `/v1/metrics` for the enabled exporters.
