@@ -13,6 +13,6 @@ We publish OpenAPI / Swagger data. To see our endpoints, visit the [swagger docs
 
 ## Telemetry
 
-ScheduleCheck sends OTLP/HTTP traces to `/v1/traces`, logs to `/v1/logs`, and metrics to `/v1/metrics`. All use `http://localhost:4318` by default. Set `OTEL_COLLECTOR_URL` to the base URL of your APM collector when deploying elsewhere.
+OpenTelemetry export is off by default. Set `OTEL_EXPORT_ENABLED=true` to send traces to `/v1/traces`, logs to `/v1/logs`, and metrics to `/v1/metrics` over OTLP/HTTP. All use `http://localhost:4318` by default. Set `OTEL_COLLECTOR_URL` to the base URL of your APM collector when deploying elsewhere.
 
 Start a local OpenTelemetry Collector with `docker compose up -d otel-collector`.
