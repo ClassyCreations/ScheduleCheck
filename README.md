@@ -10,3 +10,9 @@ The endpoints are subject to change at any time, and should not be used in produ
 
 ## Endpoints
 We publish OpenAPI / Swagger data. To see our endpoints, visit the [swagger docs](https://aspen-api.herocc.com/api/v1/swagger-ui.html).
+
+## Telemetry
+
+ScheduleCheck sends OTLP/HTTP traces to `/v1/traces`, logs to `/v1/logs`, and metrics to `/v1/metrics`. All use `http://localhost:4318` by default. Set `OTEL_COLLECTOR_URL` to the base URL of your APM collector when deploying elsewhere.
+
+Start a local OpenTelemetry Collector with `docker compose up -d otel-collector`.
